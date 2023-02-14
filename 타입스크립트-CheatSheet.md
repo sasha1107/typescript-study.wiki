@@ -124,3 +124,33 @@ const getIsAnimal = (target: Cat | Bird | Person) => {
 자바스크립트 기본 제공 문법입니다.
 
 - 출처 [[TypeScript] Type Narrowing(타입 좁히기)](https://velog.io/@kimbangul/TypeScript-Type-Narrowing%ED%83%80%EC%9E%85-%EC%A2%81%ED%9E%88%EA%B8%B0)
+
+## Type Predicates (타입 명제)
+Type Predicates (타입 명제)를 사용하려면 함수(user-defined type guard(사용자정의 타입 가드))를 만들어야 한다. 
+이 함수는 리턴타입이 `boolean`이어야 하는데 `boolean` 대신 `: person is Admin` 과 같이 is 키워드를 넣어서 정의해야 합니다!
+
+```ts
+interface User {
+    type: 'user';
+    name: string;
+    age: number;
+    occupation: string;
+}
+
+interface Admin {
+    type: 'admin';
+    name: string;
+    age: number;
+    role: string;
+}
+
+export type Person = User | Admin;
+
+export function isAdmin(person: Person): person is Admin {
+    return person.type === 'admin';
+}
+
+export function isUser(person: Person): person is User {
+    return person.type === 'user';
+}
+```
