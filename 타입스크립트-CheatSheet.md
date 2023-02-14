@@ -119,7 +119,7 @@ const getIsAnimal = (target: Cat | Bird | Person) => {
     return false;
   }
 }
-````
+```
 `속성 in 객체명` 구문으로, 해당 속성이 객체에 존재하면 `true` 를 반환해 주는 `in` 연산자로도 타입 체크가 가능합니다. 
 자바스크립트 기본 제공 문법입니다.
 
@@ -154,3 +154,325 @@ export function isUser(person: Person): person is User {
     return person.type === 'user';
 }
 ```
+
+# 유틸리티 타입(Utility Types)
+TypeScript는 일반적인 타입 변환을 쉽게 하기 위해서 몇 가지 유틸리티 타입을 제공합니다. 이러한 유틸리티는 전역으로 사용 가능합니다.
+
+## `Partial<Type>`
+Type 집합의 모든 프로퍼티를 선택적으로 타입을 생성합니다. 이 유틸리티는 주어진 타입의 모든 하위 타입 집합을 나타내는 타입을 반환합니다.
+
+```ts
+interface Todo {
+  title: string;
+  description: string;
+}
+ 
+function updateTodo(todo: Todo, fieldsToUpdate: Partial<Todo>) {
+  return { ...todo, ...fieldsToUpdate };
+}
+ 
+const todo1 = {
+  title: "organize desk",
+  description: "clear clutter",
+};
+ 
+const todo2 = updateTodo(todo1, {
+  description: "throw out trash",
+});
+```
+
+## `Required<Type>`
+Type 집합의 모든 프로퍼티를 필수로 설정한 타입을 생성합니다. Partial의 반대입니다.
+
+```ts
+interface Props {
+  a?: number;
+  b?: string;
+}
+ 
+const obj: Props = { a: 5 };
+ 
+const obj2: Required<Props> = { a: 5 };
+// Property 'b' is missing in type '{ a: number; }' but required in type 'Required<Props>'.
+```
+
+## `Readonly<Type>`
+Type 집합의 모든 프로퍼티읽기 전용(readonly)으로 설정한 타입을 생성합니다, 즉 생성된 타입의 프로퍼티는 재할당될 수 없습니다.
+
+```ts
+interface Todo {
+  title: string;
+}
+ 
+const todo: Readonly<Todo> = {
+  title: "Delete inactive users",
+};
+ 
+todo.title = "Hello";
+//Cannot assign to 'title' because it is a read-only property.
+```
+
+이 유틸리티는 런타임에 실패할 할당 표현식을 표현할 때 유용합니다(예. [frozen 객체](https://developer.mozilla.org/ko/docs/Web/JavaScript/Reference/Global_Objects/Object/freeze) 의 프로퍼티에 재할당하려고 하는 경우).
+
+```ts
+function freeze<Type>(obj: Type): Readonly<Type>;
+```
+
+## `Record<Keys,Type>`
+타입 Type의 프로퍼티 키의 집합으로 타입을 생성합니다. 이 유틸리티는 타입의 프로퍼티를 다른 타입에 매핑 시키는데 사용될 수 있습니다.
+
+```ts
+interface PageInfo {
+  title: string;
+}
+ 
+type Page = "home" | "about" | "contact";
+ 
+const nav: Record<Page, PageInfo> = {
+  about: { title: "about" },
+  contact: { title: "contact" },
+  home: { title: "home" },
+};
+ 
+nav.about;
+// const nav: Record<Page, PageInfo>
+```
+
+## `Pick<Type, Keys>`
+Type에서 프로퍼티 Keys의 집합을 선택해 타입을 생성합니다.
+
+```ts
+interface Todo {
+  title: string;
+  description: string;
+  completed: boolean;
+}
+ 
+type TodoPreview = Pick<Todo, "title" | "completed">;
+ 
+const todo: TodoPreview = {
+  title: "Clean room",
+  completed: false,
+};
+ 
+todo;
+// const todo: TodoPreview
+```
+
+## `Omit<Type, Keys>`
+Type에서 모든 프로퍼티를 선택하고 키를 제거한 타입을 생성합니다.
+
+```ts
+interface Todo {
+  title: string;
+  description: string;
+  completed: boolean;
+}
+ 
+type TodoPreview = Omit<Todo, "description">;
+ 
+const todo: TodoPreview = {
+  title: "Clean room",
+  completed: false,
+};
+ 
+todo;
+// const todo: TodoPreview
+```
+
+## `Exclude<Type, ExcludedUnion>`
+`ExcludedUnion`에 할당할 수 있는 모든 유니온 멤버를 `Type`에서 제외하여 타입을 생성합니다.
+
+```ts
+type T0 = Exclude<"a" | "b" | "c", "a">;
+// type T0 = "b" | "c"
+
+type T1 = Exclude<"a" | "b" | "c", "a" | "b">;     
+// type T1 = "c"
+
+type T2 = Exclude<string | number | (() => void), Function>;
+// type T2 = string | number
+```
+
+## `Extract<Type, Union>`
+`Union`에 할당할 수 있는 모든 유니온 멤버를 `Type`에서 가져와서 타입을 생성합니다.
+
+```ts
+type T0 = Extract<"a" | "b" | "c", "a" | "f">;
+// type T0 = "a"
+
+type T1 = Extract<string | number | (() => void), Function>;
+// type T1 = () => void
+```
+
+## `NonNullable<Type>`
+`Type`에서 `null`과 `undefined`를 제외하고 타입을 생성합니다.
+
+```ts
+type T0 = NonNullable<string | number | undefined>;
+// type T0 = string | number
+
+type T1 = NonNullable<string[] | null | undefined>;
+// type T1 = string[]
+```
+
+## `Parameters<Type>`
+함수 타입 `Type`의 매개변수에 사용된 타입에서 튜플 타입을 생성합니다.
+
+```ts
+declare function f1(arg: { a: number; b: string }): void;
+ 
+type T0 = Parameters<() => string>;
+// type T0 = []
+
+type T1 = Parameters<(s: string) => void>;
+// type T1 = [s: string]
+
+type T2 = Parameters<<T>(arg: T) => T>;
+// type T2 = [arg: unknown]
+
+type T3 = Parameters<typeof f1>;
+// type T3 = [arg: {
+//     a: number;
+//     b: string;
+// }]
+
+type T4 = Parameters<any>;
+// type T4 = unknown[]
+
+type T5 = Parameters<never>;
+// type T5 = never
+
+type T6 = Parameters<string>;
+// Type 'string' does not satisfy the constraint '(...args: any) => any'.
+// type T6 = never
+
+type T7 = Parameters<Function>;
+// Type 'Function' does not satisfy the constraint '(...args: any) => any'.
+// Type 'Function' provides no match for the signature '(...args: any): any'.
+// type T7 = never
+```
+
+## `ConstructorParameters<Type>`
+생성자 함수 타입의 타입에서 튜플 또는 배열 타입을 생성합니다. 모든 매개변수 타입을 가지는 튜플 타입(또는 `Type`이 함수가 아닌 경우 타입 `never`)을 생성합니다.
+
+```ts
+type T0 = ConstructorParameters<ErrorConstructor>;
+// type T0 = [message?: string]
+
+type T1 = ConstructorParameters<FunctionConstructor>;  
+// type T1 = string[]
+
+type T2 = ConstructorParameters<RegExpConstructor>;
+// type T2 = [pattern: string | RegExp, flags?: string]
+
+type T3 = ConstructorParameters<any>;
+// type T3 = unknown[]
+
+type T4 = ConstructorParameters<Function>;
+// Type 'Function' does not satisfy the constraint 'abstract new (...args: any) => any'.
+// Type 'Function' provides no match for the signature 'new (...args: any): any'.
+// type T4 = never
+```
+
+## `ReturnType<Type>`
+함수 `Type`의 반환 타입으로 구성된 타입을 생성합니다.
+
+```ts
+declare function f1(): { a: number; b: string };
+ 
+type T0 = ReturnType<() => string>;
+// type T0 = string
+
+type T1 = ReturnType<(s: string) => void>;
+// type T1 = void
+
+type T2 = ReturnType<<T>() => T>;
+// type T2 = unknown
+
+type T3 = ReturnType<<T extends U, U extends number[]>() => T>;
+// type T3 = number[]
+
+type T4 = ReturnType<typeof f1>;
+// type T4 = {
+//     a: number;
+//     b: string;
+// }
+
+type T5 = ReturnType<any>;
+// type T5 = any
+
+type T6 = ReturnType<never>;
+// type T6 = never
+
+type T7 = ReturnType<string>;
+// Type 'string' does not satisfy the constraint '(...args: any) => any'.
+// type T7 = any
+
+type T8 = ReturnType<Function>;
+// Type 'Function' does not satisfy the constraint '(...args: any) => any'.
+// Type 'Function' provides no match for the signature '(...args: any): any'.
+// type T8 = any
+```
+
+## `InstanceType<Type>`
+
+`Type`의 생성자 함수의 인스턴스 타입으로 구성된 타입을 생성합니다.
+```ts
+class C {
+  x = 0;
+  y = 0;
+}
+ 
+type T0 = InstanceType<typeof C>;
+// type T0 = C
+
+type T1 = InstanceType<any>;
+// type T1 = any
+
+type T2 = InstanceType<never>;
+// type T2 = never
+
+type T3 = InstanceType<string>;
+// Type 'string' does not satisfy the constraint 'abstract new (...args: any) => any'.
+// type T3 = any
+
+type T4 = InstanceType<Function>;
+// Type 'Function' does not satisfy the constraint 'abstract new (...args: any) => any'.
+// Type 'Function' provides no match for the signature 'new (...args: any): any'.
+// type T4 = any
+```
+
+## `ThisParameterType<Type>`
+함수 타입의 `this` 매개변수의 타입, 또는 함수 타입에 `this` 매개변수가 없을 경우 `unknown` 을 추출합니다.
+
+```ts
+function toHex(this: Number) {
+  return this.toString(16);
+}
+ 
+function numberToString(n: ThisParameterType<typeof toHex>) {
+  return toHex.apply(n);
+}
+```
+
+## `OmitThisParameter<Type>`
+`Type`에서 `this` 매개변수를 제거합니다. `Type`에 명시적으로 선언된 `this` 매개변수가 없는 경우에, 단순히 `Type`입니다. 반면에, `this` 매개변수가 없는 새로운 함수 타입은 `Type`에서 생성됩니다. 제네릭은 사라지고 마지막 오버로드 시그니처만 새로운 함수 타입으로 전파됩니다.
+
+```ts
+function toHex(this: Number) {
+  return this.toString(16);
+}
+ 
+const fiveToHex: OmitThisParameter<typeof toHex> = toHex.bind(5);
+ 
+console.log(fiveToHex()); // 5
+```
+
+## 내장 문자열 조작 타입
+- `Uppercase<StringType>`
+- `Lowercase<StringType>`
+- `Capitalize<StringType>`
+- `Uncapitalize<StringType>`
+
+템플릿 문자열 리터럴에서의 문자열 조작을 돕기 위해, TypeScript는 타입 시스템 내에서 문자열 조작에 사용할 수 있는 타입 집합이 포함되어 있습니다. 이 링크에서 예제를 확인하세요.
