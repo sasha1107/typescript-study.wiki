@@ -476,3 +476,5 @@ console.log(fiveToHex()); // 5
 - `Uncapitalize<StringType>`
 
 템플릿 문자열 리터럴에서의 문자열 조작을 돕기 위해, TypeScript는 타입 시스템 내에서 문자열 조작에 사용할 수 있는 타입 집합이 포함되어 있습니다. 이 링크에서 예제를 확인하세요.
+
+# [함수 오버로딩](https://lakelouise.tistory.com/194)
