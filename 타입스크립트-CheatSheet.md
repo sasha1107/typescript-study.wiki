@@ -1,159 +1,30 @@
-# React Hooks
-## useState
-```tsx
-const [count, setCount] = useState<number>(0)
-```
+# 기본 타입
 
-- 유니온 타입과 사용
-```tsx
-const [count, setCount] = useState<number | null>(null)
-```
-
-- 인터페이스와 사용
-```tsx
-interface User {
-  id: number,
-  name: string
-}
-
-const [users, setUsers] = useState<User[] | null>(null)
-```
-## useRef 
-```ts
-const inputRef = useRef<HTMLInputElement>(null)
-```
-```ts
-<input ref={inputRef} type="text" />
-```
-
-# 이벤트
-## 클릭 이벤트
-```ts
-e: MouseEvent<HTMLButtonElement>
-```
-
-## 키보드 이벤트
-```ts
-e: KeyboardEvent<HTMLButtonElement>
-```
-
-# TS + React + styled-components
-## styled-components 에서 props
-```ts
-// styled-components에 1개 props 타입지정
-// const Container = styled.div< {프롭스명 : 타입지정} >`
-const ImgaeListWrapper = styled.div<{ height: string }>`
-  margin-top: 20px;
-  width: 860px;
-  height: ${props => props.height};
-`;
-```
-
-# Type Narrowing
-여러 경우의 수를 가진, 보다 넓은 타입을 더 좁은(더 적은 경우의 수를 갖는) 타입으로 재정의하는 행위
-
-## typeof 연산자
 - `string`
 - `number`
-- `bigint`
 - `boolean`
-- `symbol`
-- `undefined`
-- `object`
-- `function`
 
-```ts
-function printAll(strs: string | string[] | null) {
-  if (strs && typeof strs === "object") {
-    for (const s of strs) {
-      console.log(s);
-    }
-  } else if (typeof strs === "string") {
-    console.log(strs);
+##  array
+- array 안의 요소 타입 정의
+  ```ts
+  let students: string[] = ['Tom', 'Jerry']
+  ```
+- array 안에 여러 개의 타입 (유니온 사용)
+  ```ts
+    let arr: (string | number)[] = ['Tom', 25];
+  ```
+# 함수
+- 기본
+  ```ts
+  function sum(a: number. b: number): number {
+    return a + b;
   }
-}
-```
-
-```ts
-const getWelcomeMsg = (userName?: string) => {
-  if (typeof userName === 'undefined'){
-    return '로그인이 필요합니다.';
-  }
-  return `안녕하세요, ${userName} 님!`;
-}
-```
-`typeof null` 을 사용하였을 때는 반환값이 object 가 되므로, null 값을 체크할 때는
-
-`if (userName === null)`
-다음과 같이 체크하는 것이 좋습니다. (strictNullChecks) 😀
-
-
-
-## in 연산자
-
-```ts
-interface Bird {
-  head: 1;
-  body: 1;
-  wing: 2;
-  leg: 2;
-}
-interface Person {
-  head: 1;
-  body: 1;
-  leg: 2,
-  arm: 2,
-}
-
-const getIsAnimal = (target: Cat | Bird | Person) => {
-  if ('tail' in target) {
-    // Cat | Bird | Person
-    return true;
-  }
-  else if ('wing' in target){
-    // Bird | Person
-    return true;
-  }
-  else{
-    // Person
-    return false;
-  }
-}
-```
-`속성 in 객체명` 구문으로, 해당 속성이 객체에 존재하면 `true` 를 반환해 주는 `in` 연산자로도 타입 체크가 가능합니다. 
-자바스크립트 기본 제공 문법입니다.
-
-- 출처 [[TypeScript] Type Narrowing(타입 좁히기)](https://velog.io/@kimbangul/TypeScript-Type-Narrowing%ED%83%80%EC%9E%85-%EC%A2%81%ED%9E%88%EA%B8%B0)
-
-## Type Predicates (타입 명제)
-Type Predicates (타입 명제)를 사용하려면 함수(user-defined type guard(사용자정의 타입 가드))를 만들어야 한다. 
-이 함수는 리턴타입이 `boolean`이어야 하는데 `boolean` 대신 `: person is Admin` 과 같이 is 키워드를 넣어서 정의해야 합니다!
-
-```ts
-interface User {
-    type: 'user';
-    name: string;
-    age: number;
-    occupation: string;
-}
-
-interface Admin {
-    type: 'admin';
-    name: string;
-    age: number;
-    role: string;
-}
-
-export type Person = User | Admin;
-
-export function isAdmin(person: Person): person is Admin {
-    return person.type === 'admin';
-}
-
-export function isUser(person: Person): person is User {
-    return person.type === 'user';
-}
-```
+  ```
+- 옵셔널 파라미터 `?`
+  - 파라미터가 있어도 되고, 없어도 됨 -> 옵션
+  ```ts
+  function print(x?: string) { }
+  ```
 
 # 유틸리티 타입(Utility Types)
 TypeScript는 일반적인 타입 변환을 쉽게 하기 위해서 몇 가지 유틸리티 타입을 제공합니다. 이러한 유틸리티는 전역으로 사용 가능합니다.
@@ -477,4 +348,299 @@ console.log(fiveToHex()); // 5
 
 템플릿 문자열 리터럴에서의 문자열 조작을 돕기 위해, TypeScript는 타입 시스템 내에서 문자열 조작에 사용할 수 있는 타입 집합이 포함되어 있습니다. 이 링크에서 예제를 확인하세요.
 
+# type alias & interface
+## type alias (타입 별칭)
+
+```ts
+type Person = {
+  name: string,
+  age: number,
+}
+```
+- intersection 키워드인 `&`을 사용하는 방식으로도 타입 확장이 가능하다.
+  - VSCode에서 타입을 지정한 부분에 마우스 오버를 하면 해당 타입에 대한 툴팁을 조회할 수 있다.
+- VSCode 상에서 프리뷰 기능을 통해 해당 타입 내의 속성 정보 조회가 가능하다. (인터페이스는 인터페이스명만 조회 가능)
+- 재정의 불가능
+
+## interface
+```ts
+interface Person {
+  name: string;
+  age: number;
+}
+```
+- 동일한 이름으로 재선언 가능 (선언 병합)
+- 선언 이후의 타입 확장에도 용이하다.
+- extends 키워드를 사용하여 확장된 타입 선언 가능
+
+> Typescript 공식 문서에서는 type alias 대신 interface 키워드를 사용하여 타입을 선언할 것을 권장하고 있다.
+
+### 변수의 타입을 인터페이스로 지정
+```ts
+interface Menu {
+  name: string;
+  price: number;
+  onsale: boolean;
+}
+const americano: Menu = {
+  name: '아메리카노',
+  price: 4000,
+  onsale: truem
+}
+```
+- 옵션 속성
+  - `onsale`속성을 가지고 있지 않아도 에러가 발생하지 않는다.
+    ```ts
+    interface Menu {
+      name: string;
+      price: number;
+      onsale?: boolean;
+    }
+    const lemonade: Menu = {
+      name: '아메리카노',
+      price: 4000,
+    }
+    ```
+
+
+### 함수의 구조를 인터페이스로 지정
+```ts
+interface OperationInterface {
+  (x: number, y: number): number;
+}
+let add: OperationInterface;
+let sub: OperationInterface;
+let mul: OperationInterface;
+let div: OperationInterface;
+
+add = (x: number, y: number): number => x + y;
+sub = (x: number, y: number): number => x - y;
+mul = (x: number, y: number): number => x * y;
+div = (x: number, y: number): number => x / y;
+```
+### 클래스에서 인터페이스 사용
+```ts
+interface PersonInterface {
+  name: string;
+  age: number;
+}
+class Person implements PersonInterface {
+  name: string;
+  age: number;
+
+  constructor(name: string, age: number){
+    this.name = name;
+    this.age = age;
+  }
+}
+```
+### 인터페이스 상속
+```ts
+interface Menu {
+  name: string;
+  price: number;
+  onsale: boolean;
+}
+
+interface SetMenu {
+  name: string;
+  price: number;
+  onsale: boolean;
+  option: string;
+}
+```
+> 아래 코드와 동일
+
+```ts
+interface Menu {
+  name: string;
+  price: number;
+  onsale: boolean;
+}
+
+interface SetMenu extends Menu{
+  option: string;
+}
+```
+
+# 타입 확정하기 (타입 좁히기 & 타입 단언)
+
+## 타입 좁히기 (Type Narrowing)
+여러 경우의 수를 가진, 보다 넓은 타입을 더 좁은(더 적은 경우의 수를 갖는) 타입으로 재정의하는 행위
+
+### typeof 연산자
+- `string`
+- `number`
+- `bigint`
+- `boolean`
+- `symbol`
+- `undefined`
+- `object`
+- `function`
+
+```ts
+function printAll(strs: string | string[] | null) {
+  if (strs && typeof strs === "object") {
+    for (const s of strs) {
+      console.log(s);
+    }
+  } else if (typeof strs === "string") {
+    console.log(strs);
+  }
+}
+```
+
+```ts
+const getWelcomeMsg = (userName?: string) => {
+  if (typeof userName === 'undefined'){
+    return '로그인이 필요합니다.';
+  }
+  return `안녕하세요, ${userName} 님!`;
+}
+```
+`typeof null` 을 사용하였을 때는 반환값이 object 가 되므로, null 값을 체크할 때는
+
+`if (userName === null)`
+다음과 같이 체크하는 것이 좋습니다. (strictNullChecks) 😀
+
+
+
+### in 연산자
+
+```ts
+interface Bird {
+  head: 1;
+  body: 1;
+  wing: 2;
+  leg: 2;
+}
+interface Person {
+  head: 1;
+  body: 1;
+  leg: 2,
+  arm: 2,
+}
+
+const getIsAnimal = (target: Cat | Bird | Person) => {
+  if ('tail' in target) {
+    // Cat | Bird | Person
+    return true;
+  }
+  else if ('wing' in target){
+    // Bird | Person
+    return true;
+  }
+  else{
+    // Person
+    return false;
+  }
+}
+```
+`속성 in 객체명` 구문으로, 해당 속성이 객체에 존재하면 `true` 를 반환해 주는 `in` 연산자로도 타입 체크가 가능합니다. 
+자바스크립트 기본 제공 문법입니다.
+
+- 출처 [[TypeScript] Type Narrowing(타입 좁히기)](https://velog.io/@kimbangul/TypeScript-Type-Narrowing%ED%83%80%EC%9E%85-%EC%A2%81%ED%9E%88%EA%B8%B0)
+
+### Type Predicates (타입 명제)
+Type Predicates (타입 명제)를 사용하려면 함수(user-defined type guard(사용자정의 타입 가드))를 만들어야 한다. 
+이 함수는 리턴타입이 `boolean`이어야 하는데 `boolean` 대신 `: person is Admin` 과 같이 is 키워드를 넣어서 정의해야 합니다!
+
+```ts
+interface User {
+    type: 'user';
+    name: string;
+    age: number;
+    occupation: string;
+}
+
+interface Admin {
+    type: 'admin';
+    name: string;
+    age: number;
+    role: string;
+}
+
+export type Person = User | Admin;
+
+export function isAdmin(person: Person): person is Admin {
+    return person.type === 'admin';
+}
+
+export function isUser(person: Person): person is User {
+    return person.type === 'user';
+}
+```
+
+## 타입 단언 (Type Assertion)
+- 프로그래머가 컴파일러에게 내가 너보다 타입에 더 잘 알고 있고, 나의 주장에 대해 의심하지 말라고 하는 것과 같다.
+- 타입 단언은 해롭다고 간주됨
+
+### as-syntax (권장)
+```ts
+let someValue: unknown = "this is a string";
+let strLength: number = (someValue as string).length;
+```
+
+### <>문법
+```ts
+let someValue: unknown = "this is a string";
+let strLength: number = (<string>someValue).length;
+```
+
+
 # [함수 오버로딩](https://lakelouise.tistory.com/194)
+
+# React Hooks + TS
+
+## useState
+```tsx
+const [count, setCount] = useState<number>(0)
+```
+
+- 유니온 타입과 사용
+```tsx
+const [count, setCount] = useState<number | null>(null)
+```
+
+- 인터페이스와 사용
+```tsx
+interface User {
+  id: number,
+  name: string
+}
+
+const [users, setUsers] = useState<User[] | null>(null)
+```
+
+## useRef 
+```ts
+const inputRef = useRef<HTMLInputElement>(null)
+```
+```ts
+<input ref={inputRef} type="text" />
+```
+
+# 이벤트
+
+## 클릭 이벤트
+```ts
+e: MouseEvent<HTMLButtonElement>
+```
+
+## 키보드 이벤트
+```ts
+e: KeyboardEvent<HTMLButtonElement>
+```
+
+# TS + React + styled-components
+
+## styled-components 에서 props
+```ts
+// styled-components에 1개 props 타입지정
+// const Container = styled.div< {프롭스명 : 타입지정} >`
+const ImgaeListWrapper = styled.div<{ height: string }>`
+  margin-top: 20px;
+  width: 860px;
+  height: ${props => props.height};
+`;
+```
