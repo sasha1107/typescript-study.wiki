@@ -590,6 +590,14 @@ let strLength: number = (<string>someValue).length;
 
 # [함수 오버로딩](https://lakelouise.tistory.com/194)
 
+# React + TS
+
+## JSX 타입
+```ts
+const 박스: JSX.Element = <div></div>;
+const 버튼: JSX.Element = <button></button>;
+```
+
 # React Hooks + TS
 
 ## useState
@@ -632,7 +640,7 @@ e: MouseEvent<HTMLButtonElement>
 e: KeyboardEvent<HTMLButtonElement>
 ```
 
-# TS + React + styled-components
+# styled-components + TS
 
 ## styled-components 에서 props
 ```ts
@@ -643,4 +651,23 @@ const ImgaeListWrapper = styled.div<{ height: string }>`
   width: 860px;
   height: ${props => props.height};
 `;
+```
+
+# d.ts 파일 
+- `declare`
+- 타입만 저장하는 파일
+- 자바스크립트로 컴파일되지 않음
+```ts
+declare module "*.png"
+declare module "*.otf"
+declare module "*.wav"
+declare module "*.css"
+declare module "*.json"
+
+declare global {
+    interface Window {
+        kakao: any;
+    }
+}
+export {};
 ```
